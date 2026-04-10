@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dosen Sync - Portal Mahasiswa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .active-tab {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.2);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside id="sidebar" class="hidden md:flex w-64 bg-white border-r border-slate-200 p-6 flex-col fixed h-full z-40">
+        <div class="flex items-center space-x-2 mb-10 px-2">
+            <div class="bg-indigo-600 p-2 rounded-lg">
+                <i data-lucide="book-open" class="text-white w-6 h-6"></i>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight text-indigo-900">Dosen<span class="text-indigo-600">Sync</span></h1>
+        </div>
+        
+        <nav class="flex-1 space-y-2">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item flex items-center space-x-3 w-full p-3 rounded-xl transition-all active-tab">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="font-medium">Dashboard</span>
+            </button>
+            <button onclick="switchTab('explore')" id="nav-explore" class="nav-item flex items-center space-x-3 w-full p-3 rounded-xl transition-all text-gray-500 hover:bg-gray-100">
+                <i data-lucide="search" class="w-5 h-5"></i>
+                <span class="font-medium">Cari Dosen</span>
+            </button>
+            <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-item flex items-center space-x-3 w-full p-3 rounded-xl transition-all text-gray-500 hover:bg-gray-100">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                <span class="font-medium">Jadwal Saya</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-item flex items-center space-x-3 w-full p-3 rounded-xl transition-all text-gray-500 hover:bg-gray-100">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="font-medium">Profil Saya</span>
+            </button>
+            <button onclick="switchTab('resources')" id="nav-resources" class="nav-item flex items-center space-x-3 w-full p-3 rounded-xl transition-all text-gray-500 hover:bg-gray-100">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <span class="font-medium">Panduan</span>
+            </button>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-slate-100">
+            <div class="flex items-center space-x-3 mb-6 p-2">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dandy" alt="User" class="w-10 h-10 rounded-full bg-indigo-100 border border-indigo-200" />
+                <div class="overflow-hidden">
+                    <p class="text-sm font-bold truncate">Dandy Dwi</p>
+                    <p class="text-[10px] text-slate-500">220411100XXX</p>
+                </div>
+            </div>
+            <button class="flex items-center space-x-2 text-red-500 hover:bg-red-50 p-3 w-full rounded-xl transition-colors">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span class="font-medium text-sm text-red-600">Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 md:ml-64 pb-24 md:pb-8">
+        <!-- HEADER -->
+        <header class="glass-effect border-b border-slate-200 sticky top-0 z-30 px-4 md:px-8 py-4 flex justify-between items-center">
+            <div>
+                <h2 id="page-title" class="text-lg font-bold md:text-xl text-slate-800">Dashboard Mahasiswa</h2>
+                <p class="text-[10px] text-slate-500 uppercase font-bold tracking-widest hidden md:block">Universitas Surabaya Jaya</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+                <div class="h-8 w-[1px] bg-slate-200 mx-2 hidden md:block"></div>
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dandy" alt="User" class="md:hidden w-8 h-8 rounded-full bg-indigo-100 border border-indigo-200" />
+            </div>
+        </header>
+
+        <div id="content-area" class="p-4 md:p-8 max-w-6xl mx-auto">
+            <!-- Content will be injected here -->
+        </div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 py-3 px-6 flex justify-between items-center z-40 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
+        <button onclick="switchTab('dashboard')" class="mobile-nav-item flex flex-col items-center space-y-1 text-indigo-600" data-id="dashboard">
+            <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Beranda</span>
+        </button>
+        <button onclick="switchTab('explore')" class="mobile-nav-item flex flex-col items-center space-y-1 text-slate-400" data-id="explore">
+            <i data-lucide="search" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Cari</span>
+        </button>
+        <button onclick="switchTab('schedule')" class="mobile-nav-item flex flex-col items-center space-y-1 text-slate-400" data-id="schedule">
+            <i data-lucide="calendar" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Jadwal</span>
+        </button>
+        <button onclick="switchTab('profile')" class="mobile-nav-item flex flex-col items-center space-y-1 text-slate-400" data-id="profile">
+            <i data-lucide="user" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Profil</span>
+        </button>
+    </nav>
+
+    <!-- BOOKING MODAL -->
+    <div id="booking-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden fade-in">
+            <div class="bg-indigo-600 p-8 text-white relative">
+                <button onclick="closeModal()" class="absolute top-6 right-6 text-white/70 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+                <div class="flex items-center gap-4 mb-4">
+                    <div id="modal-dosen-img" class="w-14 h-14 rounded-2xl bg-white/20 p-1 flex items-center justify-center">
+                        <i data-lucide="user" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold">Booking Bimbingan</h3>
+                        <p id="modal-dosen-name" class="text-indigo-100 text-sm italic">Pilih Dosen Terlebih Dahulu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <form id="booking-form" class="p-8 space-y-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Judul Skripsi (Draft Utama)</label>
+                    <textarea required rows="3" placeholder="Misal: Rancang Bangun Sistem Pendeteksi Ghosting pada Mahasiswa Akhir..." class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all resize-none text-sm"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Semester</label>
+                        <select class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all text-sm appearance-none">
+                            <option>Semester 7</option>
+                            <option>Semester 8</option>
+                            <option>Semester 9+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">IPK Terakhir</label>
+                        <input type="number" step="0.01" placeholder="3.50" class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all text-sm">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 py-4 text-slate-600 font-bold bg-slate-100 rounded-2xl hover:bg-slate-200 transition-colors">Batal</button>
+                    <button type="submit" class="flex-1 py-4 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-200">
+                        <i data-lucide="send" class="w-4 h-4"></i> Ajukan Le!
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-4 rounded-full shadow-2xl z-[100] hidden flex items-center space-x-3 fade-in">
+        <i data-lucide="check-circle-2" class="text-green-400 w-5 h-5"></i>
+        <span id="toast-message" class="text-sm font-bold">Suksess!</span>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const dosenData = [
+            { id: 1, name: "Dr. Bambang Sudarsono, M.T.", expertise: "Artificial Intelligence, Data Science", quota: "2/5", status: "Available", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Bambang" },
+            { id: 2, name: "Prof. Siti Aminah, Ph.D.", expertise: "Software Engineering, UI/UX Design", quota: "4/5", status: "Limited", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Siti" },
+            { id: 3, name: "Rizky Pratama, S.Kom., M.Cs.", expertise: "Cyber Security, Networking", quota: "5/5", status: "Full", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Rizky" },
+            { id: 4, name: "Diana Putri, M.Kom.", expertise: "IT Governance, ERP Systems", quota: "1/5", status: "Available", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Diana" },
+        ];
+
+        const historyData = [
+            { id: 101, dosen: "Diana Putri, M.Kom.", title: "Analisis Tata Kelola IT", status: "Approved", date: "10 Mar 2024" },
+            { id: 102, dosen: "Dr. Bambang Sudarsono", title: "Deteksi Hama Padi", status: "Rejected", date: "05 Mar 2024", note: "Judul kurang spesifik Le, coba lu perdalam lagi metodenya." },
+        ];
+
+        // --- CORE FUNCTIONS ---
+
+        function switchTab(tabId) {
+            const content = document.getElementById('content-area');
+            const title = document.getElementById('page-title');
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active-tab', 'text-gray-500'));
+            const desktopNav = document.getElementById(`nav-${tabId}`);
+            if(desktopNav) {
+                desktopNav.classList.add('active-tab');
+                desktopNav.classList.remove('text-gray-500');
+            }
+
+            document.querySelectorAll('.mobile-nav-item').forEach(el => {
+                el.classList.replace('text-indigo-600', 'text-slate-400');
+                if(el.dataset.id === tabId) el.classList.replace('text-slate-400', 'text-indigo-600');
+            });
+
+            if (tabId === 'dashboard') {
+                title.innerText = "Dashboard Utama";
+                renderDashboard();
+            } else if (tabId === 'explore') {
+                title.innerText = "Cari Pembimbing";
+                renderExplore();
+            } else if (tabId === 'schedule') {
+                title.innerText = "Jadwal Temu";
+                renderSchedule();
+            } else if (tabId === 'profile') {
+                title.innerText = "Profil Mahasiswa";
+                renderProfile();
+            } else if (tabId === 'resources') {
+                title.innerText = "Panduan & Dokumen";
+                renderResources();
+            }
+            
+            lucide.createIcons();
+            window.scrollTo(0,0);
+        }
+
+        function renderDashboard() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="space-y-8 fade-in">
+                    <!-- Stat Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-indigo-600 p-6 rounded-[2rem] text-white shadow-xl shadow-indigo-100 flex items-center justify-between">
+                            <div><p class="opacity-70 text-xs font-bold uppercase mb-1">Status Aktif</p><p class="text-xl font-bold">Menunggu Review</p></div>
+                            <div class="bg-white/20 p-3 rounded-2xl"><i data-lucide="clock"></i></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div><p class="text-slate-400 text-xs font-bold uppercase mb-1">IPK Terakhir</p><p class="text-xl font-bold">3.85</p></div>
+                            <div class="bg-green-100 p-3 rounded-2xl text-green-600"><i data-lucide="trending-up"></i></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div><p class="text-slate-400 text-xs font-bold uppercase mb-1">Poin Keaktifan</p><p class="text-xl font-bold">450</p></div>
+                            <div class="bg-purple-100 p-3 rounded-2xl text-purple-600"><i data-lucide="star"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Tracking (Penting buat Manpro!) -->
+                    <section class="bg-white p-6 md:p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold mb-6 text-slate-800 flex items-center gap-2">
+                             <i data-lucide="activity" class="text-indigo-600"></i> Track Pengajuan Terakhir
+                        </h3>
+                        <div class="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                            <!-- Stepper 1 -->
+                            <div class="flex items-center gap-4 z-10">
+                                <div class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-bold shadow-lg shadow-green-100">1</div>
+                                <div><p class="text-xs font-bold text-slate-800">Diajukan</p><p class="text-[10px] text-slate-400">10 Mar 2024</p></div>
+                            </div>
+                            <!-- Stepper 2 -->
+                            <div class="flex items-center gap-4 z-10">
+                                <div class="w-10 h-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold animate-pulse shadow-lg shadow-indigo-100">2</div>
+                                <div><p class="text-xs font-bold text-slate-800">Review Dosen</p><p class="text-[10px] text-slate-400">Sedang Proses</p></div>
+                            </div>
+                            <!-- Stepper 3 -->
+                            <div class="flex items-center gap-4 z-10 opacity-30">
+                                <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold">3</div>
+                                <div><p class="text-xs font-bold text-slate-800">Keputusan</p><p class="text-[10px] text-slate-400">Belum Ada</p></div>
+                            </div>
+                            <!-- Line BG (Desktop Only) -->
+                            <div class="hidden md:block absolute top-5 left-10 right-10 h-0.5 bg-slate-100 -z-0"></div>
+                        </div>
+                    </section>
+
+                    <!-- Riwayat Pengajuan -->
+                    <section>
+                        <h3 class="text-lg font-bold mb-5 flex items-center gap-2 text-slate-800">
+                            <i data-lucide="history" class="w-5 h-5 text-indigo-600"></i> Riwayat Pengajuan
+                        </h3>
+                        <div class="space-y-4">
+                            ${historyData.map(item => `
+                                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:border-indigo-200 transition-all group">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-xs font-bold text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">DS</div>
+                                            <div>
+                                                <h4 class="font-bold text-sm text-slate-800">${item.dosen}</h4>
+                                                <p class="text-[10px] text-slate-400">${item.date}</p>
+                                            </div>
+                                        </div>
+                                        <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status === 'Approved' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">
+                                            ${item.status}
+                                        </span>
+                                    </div>
+                                    <p class="text-sm font-medium mb-3 italic">"${item.title}"</p>
+                                    ${item.note ? `<div class="bg-slate-50 p-4 rounded-2xl border-l-4 border-red-400 text-[11px] text-slate-600 leading-relaxed"><i data-lucide="message-square" class="inline w-3 h-3 mr-1 text-red-400"></i> ${item.note}</div>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        function renderExplore() {
+            let cards = dosenData.map(dosen => `
+                <div class="bg-white rounded-[2rem] border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="p-6 flex-1">
+                        <div class="flex items-start space-x-4 mb-6">
+                            <img src="${dosen.image}" class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100" />
+                            <div class="flex-1">
+                                <h4 class="font-bold text-slate-800 leading-tight mb-1">${dosen.name}</h4>
+                                <div class="flex flex-wrap gap-1">
+                                    ${dosen.expertise.split(',').map(tag => `<span class="text-[9px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-bold uppercase">${tag.trim()}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 p-4 bg-slate-50 rounded-2xl">
+                            <div><p class="text-[9px] text-slate-400 font-bold uppercase">Kuota</p><p class="font-bold text-sm text-slate-700">${dosen.quota}</p></div>
+                            <div class="text-right"><p class="text-[9px] text-slate-400 font-bold uppercase">Status</p><span class="text-[10px] font-black ${dosen.status === 'Full' ? 'text-red-500' : 'text-green-600'}">${dosen.status}</span></div>
+                        </div>
+                    </div>
+                    <button 
+                        onclick="${dosen.status === 'Full' ? '' : `openModal('${dosen.name}')`}" 
+                        ${dosen.status === 'Full' ? 'disabled' : ''}
+                        class="w-full py-4 font-bold text-sm flex items-center justify-center gap-2 transition-colors ${dosen.status === 'Full' ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 text-white hover:bg-indigo-700'}"
+                    >
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Pilih Pembimbing
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('content-area').innerHTML = `
+                <div class="space-y-6 fade-in">
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
+                            <input type="text" placeholder="Cari nama dosen..." class="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all shadow-sm text-sm">
+                        </div>
+                        <div class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+                            <button class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">Semua</button>
+                            <button class="bg-white border border-slate-200 text-slate-500 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">AI & Data</button>
+                            <button class="bg-white border border-slate-200 text-slate-500 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">Software</button>
+                            <button class="bg-white border border-slate-200 text-slate-500 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">Security</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">${cards}</div>
+                </div>
+            `;
+        }
+
+        function renderSchedule() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="bg-white rounded-[3rem] border border-slate-200 p-16 text-center shadow-sm fade-in">
+                    <div class="bg-indigo-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 animate-pulse">
+                        <i data-lucide="calendar-clock" class="w-12 h-12 text-indigo-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-black mb-3 text-slate-800">Jadwal Masih Kosong</h3>
+                    <p class="text-slate-500 max-w-sm mx-auto mb-8 text-sm leading-relaxed">Belum ada pertemuan yang dijadwalkan. Tunggu dosen mengkonfirmasi pengajuan bimbinganmu dulu ya Le!</p>
+                    <button onclick="switchTab('explore')" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 text-sm">
+                        Cari Dosen Pembimbing
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderProfile() {
+            document.getElementById('content-area').innerHTML = `
+                <div class="max-w-2xl mx-auto space-y-6 fade-in">
+                    <div class="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm text-center">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dandy" class="w-24 h-24 rounded-full mx-auto mb-4 bg-indigo-50 border-4 border-indigo-100" />
+                        <h3 class="text-xl font-bold text-slate-800">Dandy Dwi Trio Setiawan</h3>
+                        <p class="text-sm text-slate-500 mb-6 font-medium">NIM: 220411100XXX • Angkatan 2022</p>
+                        <div class="grid grid-cols-2 gap-4 text-left">
+                            <div class="p-4 bg-slate-50 rounded-2xl">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Total SKS</p>
+                                <p class="text-lg font-bold text-slate-800">132 / 144</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-2xl">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Status Akademik</p>
+                                <p class="text-lg font-bold text-green-600">Aktif</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-4">
+                        <h4 class="font-bold text-slate-800 mb-2">Detail Akademik</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                                <span class="text-xs text-slate-500">Program Studi</span>
+                                <span class="text-xs font-bold text-slate-800">Teknik Informatika</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                                <span class="text-xs text-slate-500">Dosen Wali</span>
+                                <span class="text-xs font-bold text-slate-800">Drs. Agus S., M.Kom.</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                                <span class="text-xs text-slate-500">Email Kampus</span>
+                                <span class="text-xs font-bold text-slate-800">dandy.dwi@student.univ.ac.id</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full py-4 bg-white border border-slate-200 text-slate-600 font-bold rounded-2xl hover:bg-slate-50 transition-colors text-sm">
+                        Edit Informasi Profil
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderResources() {
+            const files = [
+                { name: "Pedoman Skripsi 2024.pdf", size: "2.4 MB", type: "PDF" },
+                { name: "Template Proposal Skripsi.docx", size: "1.1 MB", type: "DOCX" },
+                { name: "Log Book Bimbingan.xlsx", size: "450 KB", type: "XLSX" },
+            ];
+
+            document.getElementById('content-area').innerHTML = `
+                <div class="space-y-6 fade-in">
+                    <div class="bg-indigo-600 p-8 rounded-[2.5rem] text-white shadow-xl shadow-indigo-100 relative overflow-hidden">
+                        <div class="relative z-10">
+                            <h4 class="font-bold text-xl mb-2">Pusat Bantuan & Panduan</h4>
+                            <p class="text-indigo-100 text-xs leading-relaxed max-w-md italic">"Lu harus baca ini dulu sebelum nanya-nanya ke grup angkatan, biar nggak kena semprot admin TU." - Admin Dosen Sync</p>
+                        </div>
+                        <i data-lucide="file-text" class="absolute -bottom-4 -right-4 w-32 h-32 text-white/10 rotate-12"></i>
+                    </div>
+                    <div class="grid gap-4">
+                        ${files.map(file => `
+                            <div class="bg-white p-5 rounded-3xl border border-slate-200 flex items-center justify-between hover:border-indigo-400 transition-colors group">
+                                <div class="flex items-center gap-4">
+                                    <div class="p-3 bg-slate-100 rounded-2xl text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
+                                        <i data-lucide="file-text"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-800">${file.name}</h4>
+                                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">${file.type} • ${file.size}</p>
+                                    </div>
+                                </div>
+                                <button class="p-3 bg-indigo-50 text-indigo-600 rounded-2xl hover:bg-indigo-600 hover:text-white transition-all shadow-sm">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- UI LOGIC ---
+
+        function openModal(name) {
+            document.getElementById('modal-dosen-name').innerText = `Dosen: ${name}`;
+            document.getElementById('booking-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // --- EVENTS ---
+
+        document.getElementById('booking-form').onsubmit = (e) => {
+            e.preventDefault();
+            closeModal();
+            showToast("Berhasil diajukan! Gaspol skripsiannya Le! 🔥");
+        };
+
+        window.onload = () => {
+            switchTab('dashboard');
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
